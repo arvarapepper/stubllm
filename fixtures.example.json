@@ -1,0 +1,4 @@
+{"id":"greet","match":"hello","response":"hi there friend"}
+{"id":"greet-long","match":"hello world","response":"exact hit"}
+{"id":"summary","match":"summarise:","response":"Short summary line.","chunks":["Short ","summary ","line."]}
+{"id":"any","match":"*","response":"fallback text"}
