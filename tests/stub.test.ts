@@ -86,14 +86,23 @@ test("server streams chunks and reports misses", async () => {
       body: JSON.stringify({ prompt: "summarise: doc" }),
     });
     const body = await stream.text();
-    assert.match(body, /data: \{"id":"summary","delta":"short "\}/);
-    assert.match(body, /data: \[DONE\]/);
+    const frames = body
+      .split("\n\n")
+      .filter((frame) => frame.startsWith("data: "))
+      .map((frame) => frame.slice(6));
+    assert.deepEqual(frames, [
+      '{"id":"summary","delta":"short "}',
+      '{"id":"summary","delta":"summary"}',
+      "[DONE]",
+    ]);
 
     const wildcard = await fetch(`${base}/v1/completions`, {
       method: "POST",
       body: JSON.stringify({ prompt: "nothing known" }),
     });
     assert.equal(wildcard.status, 200);
+    const wildcardPayload = (await wildcard.json()) as { strategy: string };
+    assert.equal(wildcardPayload.strategy, "wildcard");
 
     const bad = await fetch(`${base}/v1/completions`, { method: "GET" });
     assert.equal(bad.status, 405);
